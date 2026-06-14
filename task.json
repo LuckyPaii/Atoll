@@ -1,0 +1,133 @@
+{
+  "project": "Atoll",
+  "plan": "docs/superpowers/plans/2026-06-14-atoll.md",
+  "spec": "docs/superpowers/specs/2026-06-14-atoll-design.md",
+  "rules": {
+    "orchestration": "主 agent 不写代码，只做策略/派发/状态跟踪/把关/人工提示/commit。两类 subagent：开发 agent + code review agent。",
+    "loop": "取 deps 全 complete 的 pending task → 开发 agent(TDD) → review agent 审 diff → 不过则回灌修改重审 → 通过且达标 → 人工检查(若需) → 标 complete + commit。未 complete 不开下游。",
+    "parallel": "无依赖且不碰同一批文件的 task 可并行派发；改同一文件的 UI task 串行。",
+    "commitTemplate": "feat(atoll): T<id> <title>",
+    "universalCompletion": ["swift build 通过", "相关 swift test 全绿", "code review agent PASS"]
+  },
+  "tasks": [
+    {
+      "id": "T1", "title": "WorkLabel model and built-in defaults",
+      "deps": [], "parallelGroup": "R1",
+      "files": ["Sources/OpenIslandCore/WorkLabel.swift", "Tests/OpenIslandCoreTests/WorkLabelCatalogTests.swift"],
+      "completionCriteria": "WorkLabel/LabelSource 编译通过；5 内置 id 与契约一致；WorkLabelDefaultsTests 通过。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T1 WorkLabel model and built-in defaults",
+      "status": "pending"
+    },
+    {
+      "id": "T2", "title": "WorkLabelCatalog with JSON persistence",
+      "deps": ["T1"], "parallelGroup": "R2",
+      "files": ["Sources/OpenIslandCore/WorkLabelCatalog.swift", "Tests/OpenIslandCoreTests/WorkLabelCatalogTests.swift"],
+      "completionCriteria": "默认种入 5 内置；自定义可往返；缺文件回退 default；升级合并补回内置；测试通过。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T2 WorkLabelCatalog with JSON persistence",
+      "status": "pending"
+    },
+    {
+      "id": "T3", "title": "ProjectLabelMemory with JSON persistence",
+      "deps": [], "parallelGroup": "R1",
+      "files": ["Sources/OpenIslandCore/ProjectLabelMemory.swift", "Tests/OpenIslandCoreTests/ProjectLabelMemoryTests.swift"],
+      "completionCriteria": "记忆+别名往返；缺文件回退空；测试通过。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T3 ProjectLabelMemory with JSON persistence",
+      "status": "pending"
+    },
+    {
+      "id": "T4", "title": "ProjectIdentityResolver via git-root walk",
+      "deps": [], "parallelGroup": "R1",
+      "files": ["Sources/OpenIslandCore/ProjectIdentityResolver.swift", "Tests/OpenIslandCoreTests/ProjectIdentityResolverTests.swift"],
+      "completionCriteria": "git 根成 key+basename 为名；无 git 回退文件夹；测试通过。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T4 ProjectIdentityResolver via git-root walk",
+      "status": "pending"
+    },
+    {
+      "id": "T5", "title": "AgentSession project/label annotation fields",
+      "deps": ["T1"], "parallelGroup": "R2",
+      "files": ["Sources/OpenIslandCore/AgentSession.swift", "Tests/OpenIslandCoreTests/AgentSessionLabelFieldsTests.swift"],
+      "completionCriteria": "三字段默认 nil、可往返、旧 JSON 兼容；全工程 swift build 通过；测试通过。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T5 AgentSession project/label annotation fields",
+      "status": "pending"
+    },
+    {
+      "id": "T6", "title": "LabelSuggester protocol and heuristic implementation",
+      "deps": ["T1", "T4"], "parallelGroup": "R3",
+      "files": ["Sources/OpenIslandCore/LabelSuggester.swift", "Tests/OpenIslandCoreTests/HeuristicLabelSuggesterTests.swift"],
+      "completionCriteria": "关键词+工具活动打分；自定义关键词参与；无信号返回 nil；sourceTag==.heuristic；测试通过。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T6 LabelSuggester protocol and heuristic implementation",
+      "status": "pending"
+    },
+    {
+      "id": "T7", "title": "SessionClassifier with precedence rules",
+      "deps": ["T2", "T3", "T4", "T5", "T6"], "parallelGroup": "R4",
+      "files": ["Sources/OpenIslandCore/SessionClassifier.swift", "Tests/OpenIslandCoreTests/SessionClassifierTests.swift"],
+      "completionCriteria": "manual>sticky>suggester>unclassified 全验证；别名覆盖显示名；无效 id 忽略；测试通过。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T7 SessionClassifier with precedence rules",
+      "status": "pending"
+    },
+    {
+      "id": "T8", "title": "Wire SessionClassifier into AppModel",
+      "deps": ["T7"], "parallelGroup": "R5",
+      "files": ["Sources/OpenIslandApp/AppModel.swift"],
+      "completionCriteria": "workLabel(for:)/setWorkLabel/updateWorkLabelCatalog 可用；项目分组改用 git 根+别名；swift build + 现有 swift test 全绿无回归。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T8 wire SessionClassifier into AppModel",
+      "status": "pending"
+    },
+    {
+      "id": "T9", "title": "Work label badge in session rows",
+      "deps": ["T8"], "parallelGroup": "R6",
+      "files": ["Sources/OpenIslandApp/Views/WorkLabelBadge.swift", "Sources/OpenIslandApp/Views/IslandPanelView.swift"],
+      "completionCriteria": "徽标按颜色渲染、出现在每条 session 行；swift build 通过；review PASS。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T9 work label badge in session rows",
+      "status": "pending"
+    },
+    {
+      "id": "T10", "title": "Label picker popover with project memory",
+      "deps": ["T9"], "parallelGroup": "R6",
+      "files": ["Sources/OpenIslandApp/Views/WorkLabelPickerView.swift", "Sources/OpenIslandApp/Views/IslandPanelView.swift"],
+      "completionCriteria": "点徽标弹选择器；选定即时更新；开记忆写入 atoll-project-memory.json；swift build 通过；review PASS。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T10 label picker popover with project memory",
+      "status": "pending"
+    },
+    {
+      "id": "T11", "title": "Work label management settings pane",
+      "deps": ["T8"], "parallelGroup": "R6",
+      "files": ["Sources/OpenIslandApp/Views/WorkLabelSettingsPane.swift", "Sources/OpenIslandApp/Views/SettingsView.swift"],
+      "completionCriteria": "标签增删改名改色+自定义 keywords，落盘 atoll-work-labels.json；内置不可删；swift build 通过；review PASS。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T11 work label management settings pane",
+      "status": "pending"
+    },
+    {
+      "id": "T12", "title": "Optional LLM label suggester, disabled by default",
+      "deps": ["T6", "T8"], "parallelGroup": "R6",
+      "files": ["Sources/OpenIslandCore/LLMLabelSuggester.swift", "Sources/OpenIslandApp/AppModel.swift", "Sources/OpenIslandApp/Views/SettingsView.swift", "Tests/OpenIslandCoreTests/LabelSuggesterSeamTests.swift"],
+      "completionCriteria": "seam 测试通过；默认关闭、关闭态零网络；开启需配 key；sourceTag==.llm 时 source 为 .llm；swift build+swift test 全绿；review PASS。",
+      "requiresManualCheck": false, "manualCheckInstructions": null,
+      "commitMessage": "feat(atoll): T12 optional LLM label suggester, disabled by default",
+      "status": "pending",
+      "note": "改 AppModel.swift / SettingsView.swift 与 T9/T10/T11 有文件重叠，需在那些 UI task 之后串行，或仔细分区避免冲突。"
+    },
+    {
+      "id": "T13", "title": "Manual end-to-end acceptance",
+      "deps": ["T9", "T10", "T11"], "parallelGroup": "R7",
+      "files": [],
+      "completionCriteria": "人工清单逐项通过（用户确认）。",
+      "requiresManualCheck": true,
+      "manualCheckInstructions": "用 zsh scripts/launch-dev-app.sh 启 dev app；开 2-3 个不同文件夹 session(含非代码)；验证按项目分组+标签徽标+大致合理；点徽标改类别即时更新并勾记住；同文件夹重开验证记忆自动套用；设置里新建自定义标签/改内置色验证徽标变化；确认 LLM 开关默认关闭。",
+      "commitMessage": "chore(atoll): T13 manual end-to-end acceptance passed",
+      "status": "pending"
+    }
+  ]
+}
