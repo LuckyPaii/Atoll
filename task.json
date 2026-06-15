@@ -17,7 +17,7 @@
       "completionCriteria": "WorkLabel/LabelSource 编译通过；5 内置 id 与契约一致；WorkLabelDefaultsTests 通过。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T1 WorkLabel model and built-in defaults",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T2", "title": "WorkLabelCatalog with JSON persistence",
