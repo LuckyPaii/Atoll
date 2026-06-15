@@ -53,7 +53,7 @@
       "completionCriteria": "三字段默认 nil、可往返、旧 JSON 兼容；全工程 swift build 通过；测试通过。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T5 AgentSession project/label annotation fields",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T6", "title": "LabelSuggester protocol and heuristic implementation",
