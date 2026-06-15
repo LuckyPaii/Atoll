@@ -98,7 +98,7 @@
       "completionCriteria": "点徽标弹选择器；选定即时更新；开记忆写入 atoll-project-memory.json；swift build 通过；review PASS。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T10 label picker popover with project memory",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T11", "title": "Work label management settings pane",

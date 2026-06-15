@@ -588,6 +588,10 @@ struct IslandPanelView: View {
                     sideInset: sessionListSideInset,
                     lang: model.lang,
                     workLabel: model.workLabel(for: session),
+                    workLabelCatalog: model.workLabelCatalog,
+                    onChangeWorkLabel: { labelID, remember in
+                        model.setWorkLabel(labelID, for: session, rememberForProject: remember)
+                    },
                     onApprove: { model.approvePermission(for: session.id, action: $0) },
                     onAnswer: { model.answerQuestion(for: session.id, answer: $0) },
                     onReply: TerminalTextSender.canReply(to: session, enabled: model.completionReplyEnabled)
@@ -630,6 +634,10 @@ struct IslandPanelView: View {
                                 sideInset: sessionListSideInset,
                                 lang: model.lang,
                                 workLabel: model.workLabel(for: session),
+                                workLabelCatalog: model.workLabelCatalog,
+                                onChangeWorkLabel: { labelID, remember in
+                                    model.setWorkLabel(labelID, for: session, rememberForProject: remember)
+                                },
                                 onApprove: { model.approvePermission(for: session.id, action: $0) },
                                 onAnswer: { model.answerQuestion(for: session.id, answer: $0) },
                                 onReply: TerminalTextSender.canReply(to: session, enabled: model.completionReplyEnabled)
@@ -681,6 +689,10 @@ struct IslandPanelView: View {
                         sideInset: sessionListSideInset,
                         lang: model.lang,
                         workLabel: model.workLabel(for: session),
+                        workLabelCatalog: model.workLabelCatalog,
+                        onChangeWorkLabel: { labelID, remember in
+                            model.setWorkLabel(labelID, for: session, rememberForProject: remember)
+                        },
                         onApprove: { model.approvePermission(for: session.id, action: $0) },
                         onAnswer: { model.answerQuestion(for: session.id, answer: $0) },
                         onReply: TerminalTextSender.canReply(to: session, enabled: model.completionReplyEnabled)
@@ -1202,6 +1214,8 @@ private struct IslandSessionRow: View {
     var sideInset: CGFloat = 16
     var lang: LanguageManager = .shared
     var workLabel: WorkLabel?
+    var workLabelCatalog: WorkLabelCatalog = .default
+    var onChangeWorkLabel: (String?, Bool) -> Void = { _, _ in }
     var onApprove: ((ApprovalAction) -> Void)?
     var onAnswer: ((QuestionPromptResponse) -> Void)?
     var onReply: ((String) -> Void)?
@@ -1211,6 +1225,7 @@ private struct IslandSessionRow: View {
     @State private var isHighlighted = false
     @State private var detailOverride: Bool?
     @State private var replyText: String = ""
+    @State private var isLabelPickerPresented = false
 
     var body: some View {
         rowBody(referenceDate: referenceDate)
@@ -1296,7 +1311,21 @@ private struct IslandSessionRow: View {
                 }
 
                 if let wl = workLabel {
-                    WorkLabelBadge(label: wl)
+                    Button {
+                        isLabelPickerPresented = true
+                    } label: {
+                        WorkLabelBadge(label: wl)
+                    }
+                    .buttonStyle(.plain)
+                    .popover(isPresented: $isLabelPickerPresented, arrowEdge: .bottom) {
+                        WorkLabelPickerView(
+                            catalog: workLabelCatalog,
+                            currentID: wl.id
+                        ) { labelID, remember in
+                            onChangeWorkLabel(labelID, remember)
+                            isLabelPickerPresented = false
+                        }
+                    }
                 }
             }
 
