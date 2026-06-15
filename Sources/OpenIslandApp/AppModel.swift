@@ -383,6 +383,15 @@ final class AppModel {
     @ObservationIgnored
     private var hasFinishedInit = false
 
+    // MARK: - Atoll labeling
+    @ObservationIgnored private let workLabelStore = WorkLabelCatalogStore()
+    @ObservationIgnored private let projectMemoryStore = ProjectLabelMemoryStore()
+    private(set) var workLabelCatalog: WorkLabelCatalog = .default
+    @ObservationIgnored private var projectMemory = ProjectLabelMemory()
+    /// Manual per-session override (not persisted; sticky memory restores it after restart).
+    @ObservationIgnored private var manualLabelBySessionID: [String: String] = [:]
+    @ObservationIgnored private let classifier = SessionClassifier()
+
     func appearancePreferences(for profile: IslandAppearanceDisplayProfile) -> IslandAppearancePreferences {
         switch profile {
         case .notch: notchAppearancePreferences
@@ -687,6 +696,8 @@ final class AppModel {
                 self.codexAppServer.disconnect()
             }
         }
+        workLabelCatalog = (try? workLabelStore.load()) ?? .default
+        projectMemory = (try? projectMemoryStore.load()) ?? ProjectLabelMemory()
         refreshOverlayDisplayConfiguration()
         hasFinishedInit = true
     }
@@ -806,19 +817,49 @@ final class AppModel {
         }
     }
 
+    private func signals(for s: AgentSession) -> SessionSignals {
+        SessionSignals(
+            workingDirectory: s.jumpTarget?.workingDirectory,
+            folderName: s.jumpTarget?.workspaceName,
+            initialPrompt: s.initialUserPromptText,
+            latestPrompt: s.latestUserPromptText,
+            recentToolNames: s.currentToolName.map { [$0] } ?? []
+        )
+    }
+
+    func classification(for s: AgentSession) -> SessionClassification {
+        let cwd = s.jumpTarget?.workingDirectory ?? s.jumpTarget?.workspaceName ?? "unknown"
+        let id = ProjectIdentityResolver.identity(for: cwd)
+        return classifier.classify(
+            signals: signals(for: s), projectKey: id.key, projectDisplayName: id.displayName,
+            manualLabelID: manualLabelBySessionID[s.id],
+            catalog: workLabelCatalog, memory: projectMemory)
+    }
+
+    func workLabel(for s: AgentSession) -> WorkLabel? {
+        guard let id = classification(for: s).labelID else { return nil }
+        return workLabelCatalog.label(id: id)
+    }
+
+    /// User changes a session's label; rememberForProject=true writes project memory.
+    func setWorkLabel(_ labelID: String?, for s: AgentSession, rememberForProject: Bool) {
+        manualLabelBySessionID[s.id] = labelID
+        if rememberForProject {
+            let key = ProjectIdentityResolver.identity(for:
+                s.jumpTarget?.workingDirectory ?? s.jumpTarget?.workspaceName ?? "unknown").key
+            if let labelID { projectMemory.labelByProjectKey[key] = labelID }
+            else { projectMemory.labelByProjectKey.removeValue(forKey: key) }
+            try? projectMemoryStore.save(projectMemory)
+        }
+    }
+
+    func updateWorkLabelCatalog(_ catalog: WorkLabelCatalog) {
+        workLabelCatalog = catalog
+        try? workLabelStore.save(catalog)
+    }
+
     private func projectGroupName(for session: AgentSession) -> String {
-        if let workspace = session.jumpTarget?.workspaceName.trimmingCharacters(in: .whitespacesAndNewlines),
-           !workspace.isEmpty {
-            return workspace
-        }
-
-        let title = session.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else { return session.tool.displayName }
-
-        let pieces = title.split(separator: "·", maxSplits: 1).map {
-            String($0).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return pieces.last?.isEmpty == false ? pieces.last! : title
+        classification(for: session).projectDisplayName
     }
 
     // MARK: - v6 closed-island derivation

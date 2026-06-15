@@ -80,7 +80,7 @@
       "completionCriteria": "workLabel(for:)/setWorkLabel/updateWorkLabelCatalog 可用；项目分组改用 git 根+别名；swift build + 现有 swift test 全绿无回归。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T8 wire SessionClassifier into AppModel",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T9", "title": "Work label badge in session rows",
