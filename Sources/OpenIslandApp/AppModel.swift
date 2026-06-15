@@ -29,6 +29,12 @@ final class AppModel {
     private static let legacyCompletedStaleThresholdDefaultsKey = "appearance.island.v8.completedStaleThreshold"
     private static let appearanceProfileSettingsDefaultsKey = "appearance.island.v8.settingsProfile"
 
+    // MARK: - LLM label suggester keys
+    private static let llmLabelingEnabledDefaultsKey = "atoll.llm.enabled"
+    private static let llmLabelingEndpointDefaultsKey = "atoll.llm.endpoint"
+    private static let llmLabelingModelDefaultsKey = "atoll.llm.model"
+    private static let llmLabelingApiKeyDefaultsKey = "atoll.llm.apiKey"
+
     private static let syntheticClaudeSessionPrefix = "claude-process:"
     private static let liveSessionStalenessWindow: TimeInterval = 15 * 60
     private static let jumpOverlayDismissLeadTime: Duration = .milliseconds(20)
@@ -390,7 +396,49 @@ final class AppModel {
     private var projectMemory = ProjectLabelMemory()
     /// Manual per-session override (not persisted; sticky memory restores it after restart).
     private var manualLabelBySessionID: [String: String] = [:]
-    @ObservationIgnored private let classifier = SessionClassifier()
+
+    // MARK: - LLM label settings (default OFF — zero network when disabled)
+
+    /// Master toggle. When false, `LLMLabelSuggester` is never instantiated and no network calls occur.
+    var llmLabelingEnabled: Bool = false {
+        didSet {
+            guard hasFinishedInit, llmLabelingEnabled != oldValue else { return }
+            UserDefaults.standard.set(llmLabelingEnabled, forKey: Self.llmLabelingEnabledDefaultsKey)
+        }
+    }
+    /// OpenAI-compatible endpoint URL string, e.g. "https://api.openai.com/v1/chat/completions".
+    var llmEndpointString: String = "" {
+        didSet {
+            guard hasFinishedInit, llmEndpointString != oldValue else { return }
+            UserDefaults.standard.set(llmEndpointString, forKey: Self.llmLabelingEndpointDefaultsKey)
+        }
+    }
+    /// Model name to use, e.g. "gpt-4o-mini".
+    var llmModel: String = "gpt-4o-mini" {
+        didSet {
+            guard hasFinishedInit, llmModel != oldValue else { return }
+            UserDefaults.standard.set(llmModel, forKey: Self.llmLabelingModelDefaultsKey)
+        }
+    }
+    /// API key (stored in UserDefaults — not Keychain, intentionally keeping it simple and local-first).
+    var llmApiKey: String = "" {
+        didSet {
+            guard hasFinishedInit, llmApiKey != oldValue else { return }
+            UserDefaults.standard.set(llmApiKey, forKey: Self.llmLabelingApiKeyDefaultsKey)
+        }
+    }
+
+    /// Returns a `SessionClassifier` wired to the appropriate suggester.
+    /// When LLM labeling is disabled (default), returns a heuristic classifier — no network calls.
+    private var classifier: SessionClassifier {
+        if llmLabelingEnabled,
+           !llmApiKey.isEmpty,
+           let endpointURL = URL(string: llmEndpointString), !llmEndpointString.isEmpty {
+            let cfg = LLMLabelConfig(endpoint: endpointURL, apiKey: llmApiKey, model: llmModel)
+            return SessionClassifier(suggester: LLMLabelSuggester(config: cfg))
+        }
+        return SessionClassifier()
+    }
 
     func appearancePreferences(for profile: IslandAppearanceDisplayProfile) -> IslandAppearancePreferences {
         switch profile {
@@ -600,6 +648,8 @@ final class AppModel {
             Self.hapticFeedbackEnabledDefaultsKey: false,
             Self.completionReplyEnabledDefaultsKey: false,
             Self.suppressFrontmostNotificationsDefaultsKey: true,
+            Self.llmLabelingEnabledDefaultsKey: false,
+            Self.llmLabelingModelDefaultsKey: "gpt-4o-mini",
         ])
         isSoundMuted = UserDefaults.standard.bool(forKey: Self.soundMutedDefaultsKey)
         selectedSoundName = NotificationSoundService.selectedSoundName
@@ -698,6 +748,10 @@ final class AppModel {
         }
         workLabelCatalog = (try? workLabelStore.load()) ?? .default
         projectMemory = (try? projectMemoryStore.load()) ?? ProjectLabelMemory()
+        llmLabelingEnabled = UserDefaults.standard.bool(forKey: Self.llmLabelingEnabledDefaultsKey)
+        llmEndpointString = UserDefaults.standard.string(forKey: Self.llmLabelingEndpointDefaultsKey) ?? ""
+        llmModel = UserDefaults.standard.string(forKey: Self.llmLabelingModelDefaultsKey) ?? "gpt-4o-mini"
+        llmApiKey = UserDefaults.standard.string(forKey: Self.llmLabelingApiKeyDefaultsKey) ?? ""
         refreshOverlayDisplayConfiguration()
         hasFinishedInit = true
     }

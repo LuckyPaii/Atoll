@@ -236,6 +236,17 @@
 "settings.workLabels.delete.action" = "删除";
 "settings.workLabels.cancel" = "取消";
 
+/* Settings - Work Labels - LLM Suggester */
+"settings.workLabels.llm.sectionHeader" = "LLM 标签增强（默认关闭）";
+"settings.workLabels.llm.sectionFooter" = "开启后，将 session 上下文发送给 LLM 以建议工作标签。默认关闭——未开启时不产生任何网络请求。";
+"settings.workLabels.llm.toggle" = "用 LLM 增强标签（默认关闭）";
+"settings.workLabels.llm.endpoint" = "接入点";
+"settings.workLabels.llm.endpointPlaceholder" = "https://api.openai.com/v1/chat/completions";
+"settings.workLabels.llm.model" = "模型";
+"settings.workLabels.llm.modelPlaceholder" = "gpt-4o-mini";
+"settings.workLabels.llm.apiKey" = "API 密钥";
+"settings.workLabels.llm.apiKeyPlaceholder" = "sk-…";
+
 /* Work Label Picker */
 "workLabel.picker.title" = "改这条 session 的类型";
 "workLabel.picker.remember" = "记住「此项目」用这个标签";

@@ -63,6 +63,56 @@ private struct WorkLabelSettingsContent: View {
                     Label(lang.t("settings.workLabels.add"), systemImage: "plus.circle.fill")
                 }
             }
+
+            Section {
+                Toggle(lang.t("settings.workLabels.llm.toggle"), isOn: Binding(
+                    get: { model.llmLabelingEnabled },
+                    set: { model.llmLabelingEnabled = $0 }
+                ))
+
+                if model.llmLabelingEnabled {
+                    LabeledContent(lang.t("settings.workLabels.llm.endpoint")) {
+                        TextField(
+                            lang.t("settings.workLabels.llm.endpointPlaceholder"),
+                            text: Binding(
+                                get: { model.llmEndpointString },
+                                set: { model.llmEndpointString = $0 }
+                            )
+                        )
+                        .autocorrectionDisabled()
+                        .font(.system(size: 11.5, design: .monospaced))
+                    }
+
+                    LabeledContent(lang.t("settings.workLabels.llm.model")) {
+                        TextField(
+                            lang.t("settings.workLabels.llm.modelPlaceholder"),
+                            text: Binding(
+                                get: { model.llmModel },
+                                set: { model.llmModel = $0 }
+                            )
+                        )
+                        .autocorrectionDisabled()
+                        .font(.system(size: 11.5, design: .monospaced))
+                    }
+
+                    LabeledContent(lang.t("settings.workLabels.llm.apiKey")) {
+                        SecureField(
+                            lang.t("settings.workLabels.llm.apiKeyPlaceholder"),
+                            text: Binding(
+                                get: { model.llmApiKey },
+                                set: { model.llmApiKey = $0 }
+                            )
+                        )
+                        .font(.system(size: 11.5, design: .monospaced))
+                    }
+                }
+            } header: {
+                Text(lang.t("settings.workLabels.llm.sectionHeader"))
+            } footer: {
+                Text(lang.t("settings.workLabels.llm.sectionFooter"))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
     }

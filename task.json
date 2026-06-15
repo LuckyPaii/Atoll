@@ -116,7 +116,7 @@
       "completionCriteria": "seam 测试通过；默认关闭、关闭态零网络；开启需配 key；sourceTag==.llm 时 source 为 .llm；swift build+swift test 全绿；review PASS。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T12 optional LLM label suggester, disabled by default",
-      "status": "pending",
+      "status": "complete",
       "note": "改 AppModel.swift / SettingsView.swift 与 T9/T10/T11 有文件重叠，需在那些 UI task 之后串行，或仔细分区避免冲突。"
     },
     {
