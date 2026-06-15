@@ -26,7 +26,7 @@
       "completionCriteria": "默认种入 5 内置；自定义可往返；缺文件回退 default；升级合并补回内置；测试通过。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T2 WorkLabelCatalog with JSON persistence",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T3", "title": "ProjectLabelMemory with JSON persistence",
