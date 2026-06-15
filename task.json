@@ -62,7 +62,7 @@
       "completionCriteria": "关键词+工具活动打分；自定义关键词参与；无信号返回 nil；sourceTag==.heuristic；测试通过。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T6 LabelSuggester protocol and heuristic implementation",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T7", "title": "SessionClassifier with precedence rules",
