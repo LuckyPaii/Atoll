@@ -128,6 +128,15 @@
       "manualCheckInstructions": "用 zsh scripts/launch-dev-app.sh 启 dev app；开 2-3 个不同文件夹 session(含非代码)；验证按项目分组+标签徽标+大致合理；点徽标改类别即时更新并勾记住；同文件夹重开验证记忆自动套用；设置里新建自定义标签/改内置色验证徽标变化；确认 LLM 开关默认关闭。",
       "commitMessage": "chore(atoll): T13 manual end-to-end acceptance passed",
       "status": "pending"
+    },
+    {
+      "id": "T14",
+      "title": "Tappable label entry for unclassified sessions",
+      "deps": ["T10"],
+      "files": ["Sources/OpenIslandApp/Views/IslandPanelView.swift"],
+      "completionCriteria": "Every session row exposes a tappable entry to the label picker; unclassified shows a faint add-label chip; localized; swift build passes.",
+      "requiresManualCheck": false,
+      "status": "complete"
     }
   ]
 }

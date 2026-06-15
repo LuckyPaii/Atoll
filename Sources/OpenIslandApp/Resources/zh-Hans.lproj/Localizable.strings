@@ -250,6 +250,7 @@
 /* Work Label Picker */
 "workLabel.picker.title" = "改这条 session 的类型";
 "workLabel.picker.remember" = "记住「此项目」用这个标签";
+"workLabel.addLabel" = "＋ 标签";
 
 /* Window Titles */
 "window.settings" = "Open Island 设置";

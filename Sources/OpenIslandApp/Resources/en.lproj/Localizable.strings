@@ -250,6 +250,7 @@
 /* Work Label Picker */
 "workLabel.picker.title" = "Change this session's type";
 "workLabel.picker.remember" = "Remember this label for this project";
+"workLabel.addLabel" = "＋ Label";
 
 /* Window Titles */
 "window.settings" = "Open Island Settings";

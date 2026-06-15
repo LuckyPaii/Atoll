@@ -1310,22 +1310,32 @@ private struct IslandSessionRow: View {
                         .truncationMode(.tail)
                 }
 
-                if let wl = workLabel {
-                    Button {
-                        isLabelPickerPresented = true
-                    } label: {
+                Button {
+                    isLabelPickerPresented = true
+                } label: {
+                    if let wl = workLabel {
                         WorkLabelBadge(label: wl)
-                    }
-                    .buttonStyle(.plain)
-                    .popover(isPresented: $isLabelPickerPresented, arrowEdge: .bottom) {
-                        WorkLabelPickerView(
-                            catalog: workLabelCatalog,
-                            currentID: wl.id,
-                            lang: lang
-                        ) { labelID, remember in
-                            onChangeWorkLabel(labelID, remember)
-                            isLabelPickerPresented = false
+                    } else {
+                        HStack(spacing: 4) {
+                            Image(systemName: "tag")
+                            Text(lang.t("workLabel.addLabel"))
                         }
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().strokeBorder(.secondary.opacity(0.4)))
+                    }
+                }
+                .buttonStyle(.plain)
+                .popover(isPresented: $isLabelPickerPresented, arrowEdge: .bottom) {
+                    WorkLabelPickerView(
+                        catalog: workLabelCatalog,
+                        currentID: workLabel?.id,
+                        lang: lang
+                    ) { labelID, remember in
+                        onChangeWorkLabel(labelID, remember)
+                        isLabelPickerPresented = false
                     }
                 }
             }
