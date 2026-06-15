@@ -44,7 +44,7 @@
       "completionCriteria": "git 根成 key+basename 为名；无 git 回退文件夹；测试通过。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T4 ProjectIdentityResolver via git-root walk",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T5", "title": "AgentSession project/label annotation fields",
