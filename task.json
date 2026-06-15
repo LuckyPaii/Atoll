@@ -107,7 +107,7 @@
       "completionCriteria": "标签增删改名改色+自定义 keywords，落盘 atoll-work-labels.json；内置不可删；swift build 通过；review PASS。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T11 work label management settings pane",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T12", "title": "Optional LLM label suggester, disabled by default",

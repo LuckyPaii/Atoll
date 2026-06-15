@@ -10,6 +10,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case display
     case sound
     case appearance
+    case workLabels
     case watch
     case shortcuts
     case lab
@@ -24,6 +25,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .appearance: lang.t("settings.tab.appearance")
         case .display:    lang.t("settings.tab.display")
         case .sound:      lang.t("settings.tab.sound")
+        case .workLabels: "工作标签"
         case .watch:      "Watch"
         case .shortcuts:  lang.t("settings.tab.shortcuts")
         case .lab:        lang.t("settings.tab.lab")
@@ -38,6 +40,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .appearance: "paintbrush.fill"
         case .display:    "textformat.size"
         case .sound:      "speaker.wave.2.fill"
+        case .workLabels: "tag.fill"
         case .watch:      "applewatch"
         case .shortcuts:  "keyboard.fill"
         case .lab:        "flask.fill"
@@ -52,6 +55,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .appearance: .purple
         case .display:    .blue
         case .sound:      .green
+        case .workLabels: .indigo
         case .watch:      .cyan
         case .shortcuts:  .gray
         case .lab:        .pink
@@ -61,9 +65,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var section: SettingsSection {
         switch self {
-        case .general, .setup, .display, .sound, .appearance, .watch: .system
-        case .shortcuts, .lab:                                        .advanced
-        case .about:                                                  .app
+        case .general, .setup, .display, .sound, .appearance, .workLabels, .watch: .system
+        case .shortcuts, .lab:                                                     .advanced
+        case .about:                                                               .app
         }
     }
 }
@@ -142,6 +146,8 @@ struct SettingsView: View {
                 SetupSettingsPane(model: model)
             case .appearance:
                 AppearanceSettingsPane(model: model)
+            case .workLabels:
+                WorkLabelSettingsPane(model: model)
             case .display:
                 DisplaySettingsPane(model: model)
             case .sound:
