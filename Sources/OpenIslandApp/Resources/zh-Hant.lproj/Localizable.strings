@@ -251,5 +251,9 @@
 "workLabel.picker.remember" = "記住「此專案」使用此標籤";
 "workLabel.addLabel" = "＋ 標籤";
 
+/* Project Group Rename */
+"project.rename" = "重新命名專案";
+"project.rename.save" = "儲存";
+
 /* Window Titles */
 "window.settings" = "Open Island 設定";

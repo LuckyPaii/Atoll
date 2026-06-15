@@ -137,6 +137,18 @@
       "completionCriteria": "Every session row exposes a tappable entry to the label picker; unclassified shows a faint add-label chip; localized; swift build passes.",
       "requiresManualCheck": false,
       "status": "complete"
+    },
+    {
+      "id": "T15",
+      "title": "Project group rename (alias write path)",
+      "deps": ["T8"],
+      "files": [
+        "Sources/OpenIslandApp/AppModel.swift",
+        "Sources/OpenIslandApp/Views/IslandPanelView.swift"
+      ],
+      "completionCriteria": "Project section headers can be renamed; alias persists to project memory and re-titles/re-groups; localized; swift build passes.",
+      "requiresManualCheck": false,
+      "status": "complete"
     }
   ]
 }

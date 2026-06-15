@@ -108,6 +108,8 @@ struct IslandPanelView: View {
     @State private var showingQuitConfirmation = false
     @State private var keepsOpenedSurfaceMounted = false
     @State private var openedSurfaceMountGeneration: UInt64 = 0
+    @State private var renamingProjectKey: String?
+    @State private var renameText: String = ""
 
     private var isOpened: Bool {
         model.notchStatus == .opened
@@ -807,8 +809,9 @@ struct IslandPanelView: View {
         return "\(item.count) \(compact ? item.compactTitle : item.title)"
     }
 
+    @ViewBuilder
     private func sessionSectionHeader(_ section: IslandSessionSection) -> some View {
-        HStack(spacing: 8) {
+        let headerRow = HStack(spacing: 8) {
             Circle()
                 .fill(sectionTint(for: section))
                 .frame(width: 7, height: 7)
@@ -830,6 +833,35 @@ struct IslandPanelView: View {
             Rectangle()
                 .fill(.white.opacity(0.055))
                 .frame(height: 1)
+        }
+
+        if section.id.hasPrefix("project-") {
+            headerRow
+                .contextMenu {
+                    Button(lang.t("project.rename")) {
+                        if let first = section.sessions.first {
+                            renamingProjectKey = model.projectKey(for: first)
+                            renameText = section.title
+                        }
+                    }
+                }
+                .alert(lang.t("project.rename"), isPresented: Binding(
+                    get: { renamingProjectKey != nil },
+                    set: { if !$0 { renamingProjectKey = nil } }
+                )) {
+                    TextField(section.title, text: $renameText)
+                    Button(lang.t("project.rename.save")) {
+                        if let key = renamingProjectKey {
+                            model.setProjectAlias(projectKey: key, alias: renameText)
+                        }
+                        renamingProjectKey = nil
+                    }
+                    Button(lang.t("settings.general.cancel"), role: .cancel) {
+                        renamingProjectKey = nil
+                    }
+                }
+        } else {
+            headerRow
         }
     }
 

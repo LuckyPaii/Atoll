@@ -252,5 +252,9 @@
 "workLabel.picker.remember" = "Remember this label for this project";
 "workLabel.addLabel" = "＋ Label";
 
+/* Project Group Rename */
+"project.rename" = "Rename Project";
+"project.rename.save" = "Save";
+
 /* Window Titles */
 "window.settings" = "Open Island Settings";

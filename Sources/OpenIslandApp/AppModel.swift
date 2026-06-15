@@ -911,6 +911,22 @@ final class AppModel {
         }
     }
 
+    /// Sets (or clears, when alias is nil/empty) a friendly name for a project group.
+    func setProjectAlias(projectKey: String, alias: String?) {
+        let trimmed = alias?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let trimmed, !trimmed.isEmpty {
+            projectMemory.aliasByProjectKey[projectKey] = trimmed
+        } else {
+            projectMemory.aliasByProjectKey.removeValue(forKey: projectKey)
+        }
+        try? projectMemoryStore.save(projectMemory)
+    }
+
+    /// The project key for a session (for rename UI).
+    func projectKey(for session: AgentSession) -> String {
+        classification(for: session).projectKey
+    }
+
     func updateWorkLabelCatalog(_ catalog: WorkLabelCatalog) {
         workLabelCatalog = catalog
         try? workLabelStore.save(catalog)
