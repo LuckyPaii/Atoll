@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import XCTest
 @testable import OpenIslandApp
 import OpenIslandCore
@@ -591,3 +592,4 @@ private func runAppleScript(_ script: String) throws -> String {
 
     return output
 }
+#endif

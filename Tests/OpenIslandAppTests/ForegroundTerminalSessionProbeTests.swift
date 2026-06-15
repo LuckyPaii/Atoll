@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import XCTest
 @testable import OpenIslandApp
 import OpenIslandCore
@@ -76,3 +77,4 @@ final class ForegroundTerminalSessionProbeTests: XCTestCase {
         XCTAssertFalse(matches)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import XCTest
 import OpenIslandCore
 
@@ -48,3 +49,4 @@ final class OpenCodeSessionRegistryTests: XCTestCase {
         XCTAssertEqual(loaded.count, 0)
     }
 }
+#endif
