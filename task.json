@@ -35,7 +35,7 @@
       "completionCriteria": "记忆+别名往返；缺文件回退空；测试通过。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T3 ProjectLabelMemory with JSON persistence",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T4", "title": "ProjectIdentityResolver via git-root walk",
