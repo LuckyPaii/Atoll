@@ -71,7 +71,7 @@
       "completionCriteria": "manual>sticky>suggester>unclassified 全验证；别名覆盖显示名；无效 id 忽略；测试通过。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T7 SessionClassifier with precedence rules",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T8", "title": "Wire SessionClassifier into AppModel",
