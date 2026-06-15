@@ -89,7 +89,7 @@
       "completionCriteria": "徽标按颜色渲染、出现在每条 session 行；swift build 通过；review PASS。",
       "requiresManualCheck": false, "manualCheckInstructions": null,
       "commitMessage": "feat(atoll): T9 work label badge in session rows",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "id": "T10", "title": "Label picker popover with project memory",
