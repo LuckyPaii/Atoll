@@ -387,9 +387,9 @@ final class AppModel {
     @ObservationIgnored private let workLabelStore = WorkLabelCatalogStore()
     @ObservationIgnored private let projectMemoryStore = ProjectLabelMemoryStore()
     private(set) var workLabelCatalog: WorkLabelCatalog = .default
-    @ObservationIgnored private var projectMemory = ProjectLabelMemory()
+    private var projectMemory = ProjectLabelMemory()
     /// Manual per-session override (not persisted; sticky memory restores it after restart).
-    @ObservationIgnored private var manualLabelBySessionID: [String: String] = [:]
+    private var manualLabelBySessionID: [String: String] = [:]
     @ObservationIgnored private let classifier = SessionClassifier()
 
     func appearancePreferences(for profile: IslandAppearanceDisplayProfile) -> IslandAppearancePreferences {
@@ -843,7 +843,11 @@ final class AppModel {
 
     /// User changes a session's label; rememberForProject=true writes project memory.
     func setWorkLabel(_ labelID: String?, for s: AgentSession, rememberForProject: Bool) {
-        manualLabelBySessionID[s.id] = labelID
+        if let labelID {
+            manualLabelBySessionID[s.id] = labelID
+        } else {
+            manualLabelBySessionID.removeValue(forKey: s.id)
+        }
         if rememberForProject {
             let key = ProjectIdentityResolver.identity(for:
                 s.jumpTarget?.workingDirectory ?? s.jumpTarget?.workspaceName ?? "unknown").key
