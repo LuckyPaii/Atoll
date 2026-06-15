@@ -14,14 +14,6 @@ public struct LLMLabelConfig: Equatable, Sendable {
     }
 }
 
-// MARK: - Thread-safe cache (actor)
-
-private actor LLMLabelCache {
-    private var storage: [String: String] = [:]
-    func get(_ key: String) -> String? { storage[key] }
-    func set(_ key: String, value: String) { storage[key] = value }
-}
-
 // MARK: - Suggester
 
 /// Non-blocking LLM-backed label suggester.
@@ -38,7 +30,6 @@ public final class LLMLabelSuggester: LabelSuggester, @unchecked Sendable {
     public var sourceTag: LabelSource { .llm }
 
     private let config: LLMLabelConfig
-    private let cache = LLMLabelCache()
 
     /// Synchronous read-only cache snapshot, guarded by NSLock for the sync callsite.
     private let syncLock = NSLock()
@@ -74,7 +65,6 @@ public final class LLMLabelSuggester: LabelSuggester, @unchecked Sendable {
         catalog: WorkLabelCatalog
     ) async {
         guard let labelID = await fetchLabelID(signals: signals, catalog: catalog, config: config) else { return }
-        await cache.set(key, value: labelID)
         syncLock.withLock { syncCache[key] = labelID }
     }
 
