@@ -4,12 +4,13 @@ import OpenIslandCore
 struct WorkLabelPickerView: View {
     let catalog: WorkLabelCatalog
     let currentID: String?
+    var lang: LanguageManager = .shared
     let onPick: (_ labelID: String?, _ remember: Bool) -> Void
     @State private var remember = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("改这条 session 的类型")
+            Text(lang.t("workLabel.picker.title"))
                 .font(.caption2).foregroundStyle(.secondary)
                 .padding(.bottom, 2)
             ForEach(catalog.labels) { label in
@@ -30,7 +31,7 @@ struct WorkLabelPickerView: View {
                 .buttonStyle(.plain)
             }
             Divider().padding(.vertical, 2)
-            Toggle("记住「此项目」用这个标签", isOn: $remember)
+            Toggle(lang.t("workLabel.picker.remember"), isOn: $remember)
                 .font(.system(size: 11))
                 .toggleStyle(.checkbox)
         }

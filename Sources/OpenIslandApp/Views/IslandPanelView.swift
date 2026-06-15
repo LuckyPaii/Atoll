@@ -1320,7 +1320,8 @@ private struct IslandSessionRow: View {
                     .popover(isPresented: $isLabelPickerPresented, arrowEdge: .bottom) {
                         WorkLabelPickerView(
                             catalog: workLabelCatalog,
-                            currentID: wl.id
+                            currentID: wl.id,
+                            lang: lang
                         ) { labelID, remember in
                             onChangeWorkLabel(labelID, remember)
                             isLabelPickerPresented = false

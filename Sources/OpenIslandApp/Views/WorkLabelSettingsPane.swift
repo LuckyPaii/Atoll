@@ -6,9 +6,11 @@ import OpenIslandCore
 struct WorkLabelSettingsPane: View {
     var model: AppModel
 
+    private var lang: LanguageManager { model.lang }
+
     var body: some View {
         WorkLabelSettingsContent(model: model)
-            .navigationTitle("工作标签 / Work Labels")
+            .navigationTitle(lang.t("settings.workLabels.title"))
     }
 }
 
@@ -17,26 +19,29 @@ struct WorkLabelSettingsPane: View {
 private struct WorkLabelSettingsContent: View {
     var model: AppModel
 
+    private var lang: LanguageManager { model.lang }
+
     var body: some View {
         Form {
             Section {
                 ForEach(model.workLabelCatalog.labels) { label in
-                    WorkLabelRow(label: label, onUpdate: { updated in
+                    WorkLabelRow(label: label, lang: lang, onUpdate: { updated in
                         var catalog = model.workLabelCatalog
                         if let idx = catalog.labels.firstIndex(where: { $0.id == label.id }) {
                             catalog.labels[idx] = updated
                             model.updateWorkLabelCatalog(catalog)
                         }
                     }, onDelete: {
+                        guard !label.isBuiltIn else { return }
                         var catalog = model.workLabelCatalog
                         catalog.labels.removeAll { $0.id == label.id }
                         model.updateWorkLabelCatalog(catalog)
                     })
                 }
             } header: {
-                Text("标签列表")
+                Text(lang.t("settings.workLabels.sectionHeader"))
             } footer: {
-                Text("内置标签（灰色锁图标）不可删除，但可修改名称、颜色和 Emoji。")
+                Text(lang.t("settings.workLabels.sectionFooter"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -46,7 +51,7 @@ private struct WorkLabelSettingsContent: View {
                     var catalog = model.workLabelCatalog
                     let newLabel = WorkLabel(
                         id: "custom.\(UUID().uuidString)",
-                        name: "新标签",
+                        name: lang.t("settings.workLabels.fieldName"),
                         emoji: "🏷️",
                         colorHex: "#9AA0AC",
                         isBuiltIn: false,
@@ -55,7 +60,7 @@ private struct WorkLabelSettingsContent: View {
                     catalog.labels.append(newLabel)
                     model.updateWorkLabelCatalog(catalog)
                 } label: {
-                    Label("新建标签", systemImage: "plus.circle.fill")
+                    Label(lang.t("settings.workLabels.add"), systemImage: "plus.circle.fill")
                 }
             }
         }
@@ -67,6 +72,7 @@ private struct WorkLabelSettingsContent: View {
 
 private struct WorkLabelRow: View {
     let label: WorkLabel
+    let lang: LanguageManager
     let onUpdate: (WorkLabel) -> Void
     let onDelete: () -> Void
 
@@ -76,8 +82,9 @@ private struct WorkLabelRow: View {
     @State private var keywordsText: String
     @State private var showingDeleteConfirm = false
 
-    init(label: WorkLabel, onUpdate: @escaping (WorkLabel) -> Void, onDelete: @escaping () -> Void) {
+    init(label: WorkLabel, lang: LanguageManager, onUpdate: @escaping (WorkLabel) -> Void, onDelete: @escaping () -> Void) {
         self.label = label
+        self.lang = lang
         self.onUpdate = onUpdate
         self.onDelete = onDelete
         _name = State(initialValue: label.name)
@@ -102,7 +109,7 @@ private struct WorkLabelRow: View {
                     .onChange(of: emoji) { _, _ in pushUpdate() }
 
                 // Name field
-                TextField("名称", text: $name)
+                TextField(lang.t("settings.workLabels.fieldName"), text: $name)
                     .onSubmit { pushUpdate() }
                     .onChange(of: name) { _, _ in pushUpdate() }
 
@@ -136,12 +143,12 @@ private struct WorkLabelRow: View {
                     }
                     .buttonStyle(.plain)
                     .confirmationDialog(
-                        "删除标签「\(label.name)」？",
+                        String(format: lang.t("settings.workLabels.delete.confirm"), label.name),
                         isPresented: $showingDeleteConfirm,
                         titleVisibility: .visible
                     ) {
-                        Button("删除", role: .destructive) { onDelete() }
-                        Button("取消", role: .cancel) {}
+                        Button(lang.t("settings.workLabels.delete.action"), role: .destructive) { onDelete() }
+                        Button(lang.t("settings.workLabels.cancel"), role: .cancel) {}
                     }
                 } else {
                     Image(systemName: "lock.fill")
@@ -154,11 +161,11 @@ private struct WorkLabelRow: View {
             // Row 2: keywords (custom labels only)
             if !label.isBuiltIn {
                 HStack(spacing: 6) {
-                    Text("关键词")
+                    Text(lang.t("settings.workLabels.fieldKeywords"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .frame(width: 42, alignment: .leading)
-                    TextField("用英文逗号分隔，如 bug, fix, error", text: $keywordsText)
+                    TextField(lang.t("settings.workLabels.fieldKeywordsPlaceholder"), text: $keywordsText)
                         .font(.system(size: 11.5))
                         .onSubmit { pushUpdate() }
                         .onChange(of: keywordsText) { _, _ in pushUpdate() }

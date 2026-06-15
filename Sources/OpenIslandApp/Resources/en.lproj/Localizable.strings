@@ -10,6 +10,7 @@
 "settings.tab.shortcuts" = "Shortcuts";
 "settings.tab.lab" = "Lab";
 "settings.tab.about" = "About";
+"settings.tab.workLabels" = "Work Labels";
 
 /* Settings - Section Headers */
 "settings.section.system" = "System";
@@ -222,6 +223,22 @@
 /* Island Panel - Completion */
 "completion.done" = "Done";
 "completion.replyPlaceholder" = "Reply to %@…";
+
+/* Settings - Work Labels */
+"settings.workLabels.title" = "Work Labels";
+"settings.workLabels.sectionHeader" = "Label List";
+"settings.workLabels.sectionFooter" = "Built-in labels (grey lock icon) cannot be deleted, but you can edit their name, color, and emoji.";
+"settings.workLabels.add" = "New Label";
+"settings.workLabels.fieldName" = "Name";
+"settings.workLabels.fieldKeywords" = "Keywords";
+"settings.workLabels.fieldKeywordsPlaceholder" = "Comma-separated, e.g. bug, fix, error";
+"settings.workLabels.delete.confirm" = "Delete label \"%@\"?";
+"settings.workLabels.delete.action" = "Delete";
+"settings.workLabels.cancel" = "Cancel";
+
+/* Work Label Picker */
+"workLabel.picker.title" = "Change this session's type";
+"workLabel.picker.remember" = "Remember this label for this project";
 
 /* Window Titles */
 "window.settings" = "Open Island Settings";

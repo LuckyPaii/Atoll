@@ -10,6 +10,7 @@
 "settings.tab.shortcuts" = "快捷键";
 "settings.tab.lab" = "实验室";
 "settings.tab.about" = "关于";
+"settings.tab.workLabels" = "工作标签";
 
 /* Settings - Section Headers */
 "settings.section.system" = "系统";
@@ -222,6 +223,22 @@
 /* Island Panel - Completion */
 "completion.done" = "完成";
 "completion.replyPlaceholder" = "回复 %@…";
+
+/* Settings - Work Labels */
+"settings.workLabels.title" = "工作标签";
+"settings.workLabels.sectionHeader" = "标签列表";
+"settings.workLabels.sectionFooter" = "内置标签（灰色锁图标）不可删除，但可修改名称、颜色和 Emoji。";
+"settings.workLabels.add" = "新建标签";
+"settings.workLabels.fieldName" = "名称";
+"settings.workLabels.fieldKeywords" = "关键词";
+"settings.workLabels.fieldKeywordsPlaceholder" = "用英文逗号分隔，如 bug, fix, error";
+"settings.workLabels.delete.confirm" = "删除标签「%@」？";
+"settings.workLabels.delete.action" = "删除";
+"settings.workLabels.cancel" = "取消";
+
+/* Work Label Picker */
+"workLabel.picker.title" = "改这条 session 的类型";
+"workLabel.picker.remember" = "记住「此项目」用这个标签";
 
 /* Window Titles */
 "window.settings" = "Open Island 设置";
