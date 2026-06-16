@@ -29,6 +29,12 @@ final class AppModel {
     private static let legacyCompletedStaleThresholdDefaultsKey = "appearance.island.v8.completedStaleThreshold"
     private static let appearanceProfileSettingsDefaultsKey = "appearance.island.v8.settingsProfile"
 
+    // MARK: - LLM label suggester keys
+    private static let llmLabelingEnabledDefaultsKey = "atoll.llm.enabled"
+    private static let llmLabelingEndpointDefaultsKey = "atoll.llm.endpoint"
+    private static let llmLabelingModelDefaultsKey = "atoll.llm.model"
+    private static let llmLabelingApiKeyDefaultsKey = "atoll.llm.apiKey"
+
     private static let syntheticClaudeSessionPrefix = "claude-process:"
     private static let liveSessionStalenessWindow: TimeInterval = 15 * 60
     private static let jumpOverlayDismissLeadTime: Duration = .milliseconds(20)
@@ -383,6 +389,57 @@ final class AppModel {
     @ObservationIgnored
     private var hasFinishedInit = false
 
+    // MARK: - Atoll labeling
+    @ObservationIgnored private let workLabelStore = WorkLabelCatalogStore()
+    @ObservationIgnored private let projectMemoryStore = ProjectLabelMemoryStore()
+    private(set) var workLabelCatalog: WorkLabelCatalog = .default
+    private var projectMemory = ProjectLabelMemory()
+    /// Manual per-session override (not persisted; sticky memory restores it after restart).
+    private var manualLabelBySessionID: [String: String] = [:]
+
+    // MARK: - LLM label settings (default OFF — zero network when disabled)
+
+    /// Master toggle. When false, `LLMLabelSuggester` is never instantiated and no network calls occur.
+    var llmLabelingEnabled: Bool = false {
+        didSet {
+            guard hasFinishedInit, llmLabelingEnabled != oldValue else { return }
+            UserDefaults.standard.set(llmLabelingEnabled, forKey: Self.llmLabelingEnabledDefaultsKey)
+        }
+    }
+    /// OpenAI-compatible endpoint URL string, e.g. "https://api.openai.com/v1/chat/completions".
+    var llmEndpointString: String = "" {
+        didSet {
+            guard hasFinishedInit, llmEndpointString != oldValue else { return }
+            UserDefaults.standard.set(llmEndpointString, forKey: Self.llmLabelingEndpointDefaultsKey)
+        }
+    }
+    /// Model name to use, e.g. "gpt-4o-mini".
+    var llmModel: String = "gpt-4o-mini" {
+        didSet {
+            guard hasFinishedInit, llmModel != oldValue else { return }
+            UserDefaults.standard.set(llmModel, forKey: Self.llmLabelingModelDefaultsKey)
+        }
+    }
+    /// API key (stored in UserDefaults — not Keychain, intentionally keeping it simple and local-first).
+    var llmApiKey: String = "" {
+        didSet {
+            guard hasFinishedInit, llmApiKey != oldValue else { return }
+            UserDefaults.standard.set(llmApiKey, forKey: Self.llmLabelingApiKeyDefaultsKey)
+        }
+    }
+
+    /// Returns a `SessionClassifier` wired to the appropriate suggester.
+    /// When LLM labeling is disabled (default), returns a heuristic classifier — no network calls.
+    private var classifier: SessionClassifier {
+        if llmLabelingEnabled,
+           !llmApiKey.isEmpty,
+           let endpointURL = URL(string: llmEndpointString), !llmEndpointString.isEmpty {
+            let cfg = LLMLabelConfig(endpoint: endpointURL, apiKey: llmApiKey, model: llmModel)
+            return SessionClassifier(suggester: LLMLabelSuggester(config: cfg))
+        }
+        return SessionClassifier()
+    }
+
     func appearancePreferences(for profile: IslandAppearanceDisplayProfile) -> IslandAppearancePreferences {
         switch profile {
         case .notch: notchAppearancePreferences
@@ -591,6 +648,8 @@ final class AppModel {
             Self.hapticFeedbackEnabledDefaultsKey: false,
             Self.completionReplyEnabledDefaultsKey: false,
             Self.suppressFrontmostNotificationsDefaultsKey: true,
+            Self.llmLabelingEnabledDefaultsKey: false,
+            Self.llmLabelingModelDefaultsKey: "gpt-4o-mini",
         ])
         isSoundMuted = UserDefaults.standard.bool(forKey: Self.soundMutedDefaultsKey)
         selectedSoundName = NotificationSoundService.selectedSoundName
@@ -687,6 +746,12 @@ final class AppModel {
                 self.codexAppServer.disconnect()
             }
         }
+        workLabelCatalog = (try? workLabelStore.load()) ?? .default
+        projectMemory = (try? projectMemoryStore.load()) ?? ProjectLabelMemory()
+        llmLabelingEnabled = UserDefaults.standard.bool(forKey: Self.llmLabelingEnabledDefaultsKey)
+        llmEndpointString = UserDefaults.standard.string(forKey: Self.llmLabelingEndpointDefaultsKey) ?? ""
+        llmModel = UserDefaults.standard.string(forKey: Self.llmLabelingModelDefaultsKey) ?? "gpt-4o-mini"
+        llmApiKey = UserDefaults.standard.string(forKey: Self.llmLabelingApiKeyDefaultsKey) ?? ""
         refreshOverlayDisplayConfiguration()
         hasFinishedInit = true
     }
@@ -806,19 +871,69 @@ final class AppModel {
         }
     }
 
+    private func signals(for s: AgentSession) -> SessionSignals {
+        SessionSignals(
+            workingDirectory: s.jumpTarget?.workingDirectory,
+            folderName: s.jumpTarget?.workspaceName,
+            initialPrompt: s.initialUserPromptText,
+            latestPrompt: s.latestUserPromptText,
+            recentToolNames: s.currentToolName.map { [$0] } ?? []
+        )
+    }
+
+    func classification(for s: AgentSession) -> SessionClassification {
+        let cwd = s.jumpTarget?.workingDirectory ?? s.jumpTarget?.workspaceName ?? "unknown"
+        let id = ProjectIdentityResolver.identity(for: cwd)
+        return classifier.classify(
+            signals: signals(for: s), projectKey: id.key, projectDisplayName: id.displayName,
+            manualLabelID: manualLabelBySessionID[s.id],
+            catalog: workLabelCatalog, memory: projectMemory)
+    }
+
+    func workLabel(for s: AgentSession) -> WorkLabel? {
+        guard let id = classification(for: s).labelID else { return nil }
+        return workLabelCatalog.label(id: id)
+    }
+
+    /// User changes a session's label; rememberForProject=true writes project memory.
+    func setWorkLabel(_ labelID: String?, for s: AgentSession, rememberForProject: Bool) {
+        if let labelID {
+            manualLabelBySessionID[s.id] = labelID
+        } else {
+            manualLabelBySessionID.removeValue(forKey: s.id)
+        }
+        if rememberForProject {
+            let key = ProjectIdentityResolver.identity(for:
+                s.jumpTarget?.workingDirectory ?? s.jumpTarget?.workspaceName ?? "unknown").key
+            if let labelID { projectMemory.labelByProjectKey[key] = labelID }
+            else { projectMemory.labelByProjectKey.removeValue(forKey: key) }
+            try? projectMemoryStore.save(projectMemory)
+        }
+    }
+
+    /// Sets (or clears, when alias is nil/empty) a friendly name for a project group.
+    func setProjectAlias(projectKey: String, alias: String?) {
+        let trimmed = alias?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let trimmed, !trimmed.isEmpty {
+            projectMemory.aliasByProjectKey[projectKey] = trimmed
+        } else {
+            projectMemory.aliasByProjectKey.removeValue(forKey: projectKey)
+        }
+        try? projectMemoryStore.save(projectMemory)
+    }
+
+    /// The project key for a session (for rename UI).
+    func projectKey(for session: AgentSession) -> String {
+        classification(for: session).projectKey
+    }
+
+    func updateWorkLabelCatalog(_ catalog: WorkLabelCatalog) {
+        workLabelCatalog = catalog
+        try? workLabelStore.save(catalog)
+    }
+
     private func projectGroupName(for session: AgentSession) -> String {
-        if let workspace = session.jumpTarget?.workspaceName.trimmingCharacters(in: .whitespacesAndNewlines),
-           !workspace.isEmpty {
-            return workspace
-        }
-
-        let title = session.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else { return session.tool.displayName }
-
-        let pieces = title.split(separator: "·", maxSplits: 1).map {
-            String($0).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return pieces.last?.isEmpty == false ? pieces.last! : title
+        classification(for: session).projectDisplayName
     }
 
     // MARK: - v6 closed-island derivation

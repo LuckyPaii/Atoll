@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import XCTest
 @testable import OpenIslandApp
 
@@ -24,3 +25,4 @@ final class KeystrokeInjectorSpy: KeystrokeInjector, @unchecked Sendable {
         callCount += 1
     }
 }
+#endif

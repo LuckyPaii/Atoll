@@ -10,6 +10,7 @@
 "settings.tab.shortcuts" = "Shortcuts";
 "settings.tab.lab" = "Lab";
 "settings.tab.about" = "About";
+"settings.tab.workLabels" = "Work Labels";
 
 /* Settings - Section Headers */
 "settings.section.system" = "System";
@@ -222,6 +223,38 @@
 /* Island Panel - Completion */
 "completion.done" = "Done";
 "completion.replyPlaceholder" = "Reply to %@…";
+
+/* Settings - Work Labels */
+"settings.workLabels.title" = "Work Labels";
+"settings.workLabels.sectionHeader" = "Label List";
+"settings.workLabels.sectionFooter" = "Built-in labels (grey lock icon) cannot be deleted, but you can edit their name, color, and emoji.";
+"settings.workLabels.add" = "New Label";
+"settings.workLabels.fieldName" = "Name";
+"settings.workLabels.fieldKeywords" = "Keywords";
+"settings.workLabels.fieldKeywordsPlaceholder" = "Comma-separated, e.g. bug, fix, error";
+"settings.workLabels.delete.confirm" = "Delete label \"%@\"?";
+"settings.workLabels.delete.action" = "Delete";
+"settings.workLabels.cancel" = "Cancel";
+
+/* Settings - Work Labels - LLM Suggester */
+"settings.workLabels.llm.sectionHeader" = "LLM Label Suggester (default OFF)";
+"settings.workLabels.llm.sectionFooter" = "When enabled, sends session context to the configured LLM to suggest a work label. Disabled by default — no data leaves your machine unless you turn this on and provide an API key.";
+"settings.workLabels.llm.toggle" = "Enhance labels with LLM (default OFF)";
+"settings.workLabels.llm.endpoint" = "Endpoint";
+"settings.workLabels.llm.endpointPlaceholder" = "https://api.openai.com/v1/chat/completions";
+"settings.workLabels.llm.model" = "Model";
+"settings.workLabels.llm.modelPlaceholder" = "gpt-4o-mini";
+"settings.workLabels.llm.apiKey" = "API Key";
+"settings.workLabels.llm.apiKeyPlaceholder" = "sk-…";
+
+/* Work Label Picker */
+"workLabel.picker.title" = "Change this session's type";
+"workLabel.picker.remember" = "Remember this label for this project";
+"workLabel.addLabel" = "＋ Label";
+
+/* Project Group Rename */
+"project.rename" = "Rename Project";
+"project.rename.save" = "Save";
 
 /* Window Titles */
 "window.settings" = "Open Island Settings";

@@ -401,6 +401,11 @@ public struct AgentSession: Equatable, Identifiable, Codable, Sendable {
     /// is considered gone. This prevents flicker from momentary `ps` gaps.
     public var processNotSeenCount: Int = 0
 
+    /// Atoll: derived project/label annotation (written by the classifier stage; not part of SessionState.apply).
+    public var projectKey: String? = nil
+    public var workLabelID: String? = nil
+    public var labelSource: LabelSource? = nil
+
     public init(
         id: String,
         title: String,
@@ -457,6 +462,9 @@ public struct AgentSession: Equatable, Identifiable, Codable, Sendable {
         case geminiMetadata
         case openCodeMetadata
         case cursorMetadata
+        case projectKey
+        case workLabelID
+        case labelSource
     }
 
     public init(from decoder: any Decoder) throws {
@@ -478,6 +486,9 @@ public struct AgentSession: Equatable, Identifiable, Codable, Sendable {
         geminiMetadata = try container.decodeIfPresent(GeminiSessionMetadata.self, forKey: .geminiMetadata)
         openCodeMetadata = try container.decodeIfPresent(OpenCodeSessionMetadata.self, forKey: .openCodeMetadata)
         cursorMetadata = try container.decodeIfPresent(CursorSessionMetadata.self, forKey: .cursorMetadata)
+        projectKey = try container.decodeIfPresent(String.self, forKey: .projectKey)
+        workLabelID = try container.decodeIfPresent(String.self, forKey: .workLabelID)
+        labelSource = try container.decodeIfPresent(LabelSource.self, forKey: .labelSource)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -499,6 +510,9 @@ public struct AgentSession: Equatable, Identifiable, Codable, Sendable {
         try container.encodeIfPresent(geminiMetadata, forKey: .geminiMetadata)
         try container.encodeIfPresent(openCodeMetadata, forKey: .openCodeMetadata)
         try container.encodeIfPresent(cursorMetadata, forKey: .cursorMetadata)
+        try container.encodeIfPresent(projectKey, forKey: .projectKey)
+        try container.encodeIfPresent(workLabelID, forKey: .workLabelID)
+        try container.encodeIfPresent(labelSource, forKey: .labelSource)
     }
 }
 

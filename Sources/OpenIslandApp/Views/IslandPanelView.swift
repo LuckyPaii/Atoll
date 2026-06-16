@@ -108,6 +108,8 @@ struct IslandPanelView: View {
     @State private var showingQuitConfirmation = false
     @State private var keepsOpenedSurfaceMounted = false
     @State private var openedSurfaceMountGeneration: UInt64 = 0
+    @State private var renamingProjectKey: String?
+    @State private var renameText: String = ""
 
     private var isOpened: Bool {
         model.notchStatus == .opened
@@ -587,6 +589,11 @@ struct IslandPanelView: View {
                     presentation: .notification,
                     sideInset: sessionListSideInset,
                     lang: model.lang,
+                    workLabel: model.workLabel(for: session),
+                    workLabelCatalog: model.workLabelCatalog,
+                    onChangeWorkLabel: { labelID, remember in
+                        model.setWorkLabel(labelID, for: session, rememberForProject: remember)
+                    },
                     onApprove: { model.approvePermission(for: session.id, action: $0) },
                     onAnswer: { model.answerQuestion(for: session.id, answer: $0) },
                     onReply: TerminalTextSender.canReply(to: session, enabled: model.completionReplyEnabled)
@@ -628,6 +635,11 @@ struct IslandPanelView: View {
                                 isInteractive: model.notchStatus == .opened,
                                 sideInset: sessionListSideInset,
                                 lang: model.lang,
+                                workLabel: model.workLabel(for: session),
+                                workLabelCatalog: model.workLabelCatalog,
+                                onChangeWorkLabel: { labelID, remember in
+                                    model.setWorkLabel(labelID, for: session, rememberForProject: remember)
+                                },
                                 onApprove: { model.approvePermission(for: session.id, action: $0) },
                                 onAnswer: { model.answerQuestion(for: session.id, answer: $0) },
                                 onReply: TerminalTextSender.canReply(to: session, enabled: model.completionReplyEnabled)
@@ -678,6 +690,11 @@ struct IslandPanelView: View {
                         isInteractive: model.notchStatus == .opened,
                         sideInset: sessionListSideInset,
                         lang: model.lang,
+                        workLabel: model.workLabel(for: session),
+                        workLabelCatalog: model.workLabelCatalog,
+                        onChangeWorkLabel: { labelID, remember in
+                            model.setWorkLabel(labelID, for: session, rememberForProject: remember)
+                        },
                         onApprove: { model.approvePermission(for: session.id, action: $0) },
                         onAnswer: { model.answerQuestion(for: session.id, answer: $0) },
                         onReply: TerminalTextSender.canReply(to: session, enabled: model.completionReplyEnabled)
@@ -792,8 +809,9 @@ struct IslandPanelView: View {
         return "\(item.count) \(compact ? item.compactTitle : item.title)"
     }
 
+    @ViewBuilder
     private func sessionSectionHeader(_ section: IslandSessionSection) -> some View {
-        HStack(spacing: 8) {
+        let headerRow = HStack(spacing: 8) {
             Circle()
                 .fill(sectionTint(for: section))
                 .frame(width: 7, height: 7)
@@ -815,6 +833,35 @@ struct IslandPanelView: View {
             Rectangle()
                 .fill(.white.opacity(0.055))
                 .frame(height: 1)
+        }
+
+        if section.id.hasPrefix("project-") {
+            headerRow
+                .contextMenu {
+                    Button(lang.t("project.rename")) {
+                        if let first = section.sessions.first {
+                            renamingProjectKey = model.projectKey(for: first)
+                            renameText = section.title
+                        }
+                    }
+                }
+                .alert(lang.t("project.rename"), isPresented: Binding(
+                    get: { renamingProjectKey != nil },
+                    set: { if !$0 { renamingProjectKey = nil } }
+                )) {
+                    TextField(section.title, text: $renameText)
+                    Button(lang.t("project.rename.save")) {
+                        if let key = renamingProjectKey {
+                            model.setProjectAlias(projectKey: key, alias: renameText)
+                        }
+                        renamingProjectKey = nil
+                    }
+                    Button(lang.t("settings.general.cancel"), role: .cancel) {
+                        renamingProjectKey = nil
+                    }
+                }
+        } else {
+            headerRow
         }
     }
 
@@ -1198,6 +1245,9 @@ private struct IslandSessionRow: View {
     var presentation: IslandSessionRowPresentation = .list
     var sideInset: CGFloat = 16
     var lang: LanguageManager = .shared
+    var workLabel: WorkLabel?
+    var workLabelCatalog: WorkLabelCatalog = .default
+    var onChangeWorkLabel: (String?, Bool) -> Void = { _, _ in }
     var onApprove: ((ApprovalAction) -> Void)?
     var onAnswer: ((QuestionPromptResponse) -> Void)?
     var onReply: ((String) -> Void)?
@@ -1207,6 +1257,7 @@ private struct IslandSessionRow: View {
     @State private var isHighlighted = false
     @State private var detailOverride: Bool?
     @State private var replyText: String = ""
+    @State private var isLabelPickerPresented = false
 
     var body: some View {
         rowBody(referenceDate: referenceDate)
@@ -1289,6 +1340,35 @@ private struct IslandSessionRow: View {
                         .foregroundStyle(summaryPromptColor(for: presence))
                         .lineLimit(1)
                         .truncationMode(.tail)
+                }
+
+                Button {
+                    isLabelPickerPresented = true
+                } label: {
+                    if let wl = workLabel {
+                        WorkLabelBadge(label: wl)
+                    } else {
+                        HStack(spacing: 4) {
+                            Image(systemName: "tag")
+                            Text(lang.t("workLabel.addLabel"))
+                        }
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().strokeBorder(.secondary.opacity(0.4)))
+                    }
+                }
+                .buttonStyle(.plain)
+                .popover(isPresented: $isLabelPickerPresented, arrowEdge: .bottom) {
+                    WorkLabelPickerView(
+                        catalog: workLabelCatalog,
+                        currentID: workLabel?.id,
+                        lang: lang
+                    ) { labelID, remember in
+                        onChangeWorkLabel(labelID, remember)
+                        isLabelPickerPresented = false
+                    }
                 }
             }
 

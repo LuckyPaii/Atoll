@@ -10,6 +10,7 @@
 "settings.tab.shortcuts" = "快捷鍵";
 "settings.tab.lab" = "實驗室";
 "settings.tab.about" = "關於";
+"settings.tab.workLabels" = "工作標籤";
 
 /* Settings - Section Headers */
 "settings.section.system" = "系統";
@@ -221,6 +222,38 @@
 /* Island Panel - Completion */
 "completion.done" = "完成";
 "completion.replyPlaceholder" = "回覆 %@…";
+
+/* Settings - Work Labels */
+"settings.workLabels.title" = "工作標籤";
+"settings.workLabels.sectionHeader" = "標籤列表";
+"settings.workLabels.sectionFooter" = "內建標籤（灰色鎖圖示）不可刪除，但可修改名稱、顏色和 Emoji。";
+"settings.workLabels.add" = "新增標籤";
+"settings.workLabels.fieldName" = "名稱";
+"settings.workLabels.fieldKeywords" = "關鍵字";
+"settings.workLabels.fieldKeywordsPlaceholder" = "以英文逗號分隔，如 bug, fix, error";
+"settings.workLabels.delete.confirm" = "刪除標籤「%@」？";
+"settings.workLabels.delete.action" = "刪除";
+"settings.workLabels.cancel" = "取消";
+
+/* Settings - Work Labels - LLM Suggester */
+"settings.workLabels.llm.sectionHeader" = "LLM 標籤增強（預設關閉）";
+"settings.workLabels.llm.sectionFooter" = "啟用後，將 session 情境傳送給 LLM 以建議工作標籤。預設關閉——未啟用時不產生任何網路請求。";
+"settings.workLabels.llm.toggle" = "以 LLM 增強標籤（預設關閉）";
+"settings.workLabels.llm.endpoint" = "端點";
+"settings.workLabels.llm.endpointPlaceholder" = "https://api.openai.com/v1/chat/completions";
+"settings.workLabels.llm.model" = "模型";
+"settings.workLabels.llm.modelPlaceholder" = "gpt-4o-mini";
+"settings.workLabels.llm.apiKey" = "API 金鑰";
+"settings.workLabels.llm.apiKeyPlaceholder" = "sk-…";
+
+/* Work Label Picker */
+"workLabel.picker.title" = "變更此 session 的類型";
+"workLabel.picker.remember" = "記住「此專案」使用此標籤";
+"workLabel.addLabel" = "＋ 標籤";
+
+/* Project Group Rename */
+"project.rename" = "重新命名專案";
+"project.rename.save" = "儲存";
 
 /* Window Titles */
 "window.settings" = "Open Island 設定";
